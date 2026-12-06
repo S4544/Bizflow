@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef5f0;
+  --color-brand-100: #d8eadf;
+  --color-brand-200: #b5d6c2;
+  --color-brand-500: #2d6a4f;
+  --color-brand-600: #1b4332;
+  --color-brand-700: #133124;
+  --color-brand-900: #0b1f17;
+  --color-surface: #faf8f5;
+  --color-surface-muted: #f3f1ec;
+  --color-border-stone: #e6e4dd;
+  --color-ink-900: #141413;
+  --color-ink-700: #3d3c38;
+  --color-ink-500: #6e6c65;
+  --font-display: "Manrope", "Geist", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari", "Nirmala UI", Roboto, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  background: var(--color-surface);
+  color: var(--color-ink-900);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes bfFadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bfFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes bfFloatDelayed {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes bfPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(27, 67, 50, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(27, 67, 50, 0);
+  }
+}
+
+@keyframes bfShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-bf-fade-slide {
+  animation: bfFadeSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-bf-float {
+  animation: bfFloatSlow 4.8s ease-in-out infinite;
+}
+
+.animate-bf-float-delayed {
+  animation: bfFloatDelayed 5.6s ease-in-out 1.2s infinite;
+}
+
+.animate-bf-pulse-glow {
+  animation: bfPulseGlow 2.6s ease-in-out infinite;
+}
+
+.bf-hero-mesh {
+  background-color: #faf8f5;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(27, 67, 50, 0.08) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(79, 70, 229, 0.07) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+}
+
+.bf-auth-mesh {
+  background: radial-gradient(circle at 20% 20%, #1b4332 0%, #0f291e 45%, #091711 100%);
+}
+
+.bf-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.bf-reveal.bf-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bf-interactive-card {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.bf-interactive-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -6px rgba(20, 20, 19, 0.07), 0 2px 6px -1px rgba(20, 20, 19, 0.04);
+}
+
+.bf-interactive-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.bf-pressable {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.bf-pressable:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bf-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-bf-fade-slide,
+  .animate-bf-float,
+  .animate-bf-float-delayed,
+  .animate-bf-pulse-glow {
+    animation: none !important;
+  }
+  .bf-interactive-card:hover,
+  .bf-interactive-card:active,
+  .bf-pressable:active {
+    transform: none !important;
+  }
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+}

@@ -1,0 +1,58 @@
+# Dependencies & Package Manager
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js & Build Outputs
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & Secret Files (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Local Databases & Backups (Contains SmartFix / local business data)
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+prisma/test.db
+*.sqlite
+*.sqlite3
+backups/
+
+# Local Uploaded Evidence / Media
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Testing, Coverage & Debug Logs
+test-results/
+playwright-report/
+coverage/
+*.log
+debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS, Editor & Unrelated Local Scratch Directories
+.DS_Store
+Thumbs.db
+.agents/
+input/
+output/
+temp_analysis/
