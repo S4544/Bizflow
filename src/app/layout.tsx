@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s | BizFlow",
   },
   description:
-    "All-in-one multi-tenant business management platform with 6 dedicated industry suites, MoneyGuard integer-paise ledgers, and PostgreSQL Row-Level Security. Work. Trust. Achieve.",
+    "All-in-one business management platform tailored to your industry, with MoneyGuard accurate payment tracking, private workspaces, and BizFlow AI Assistant. Work. Trust. Achieve.",
   alternates: {
     canonical: "/",
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: "BizFlow",
     title: "BizFlow — Work. Trust. Achieve.",
     description:
-      "Replace fragile spreadsheets with 6 industry operation suites, integer-paise MoneyGuard accounting, partner ledgers, and tenant-isolated PostgreSQL security.",
+      "Replace fragile spreadsheets with an industry-tailored business workspace, accurate MoneyGuard accounting, partner ledgers, and private cloud security.",
     locale: "en_IN",
   },
   twitter: {

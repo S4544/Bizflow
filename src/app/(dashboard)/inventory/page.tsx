@@ -5,10 +5,9 @@ import { invoiceInventoryService } from "@/server/services/invoice-inventory.ser
 import { formatINR } from "@/domain/calculations/money";
 import { formatDateTime } from "@/lib/format";
 import {
-  BUSINESS_CATEGORIES,
   BUSINESS_CATEGORY_LABELS,
-  type BusinessCategory,
 } from "@/domain/models/constants";
+import { getIndustryConfig } from "@/domain/models/industry-config";
 import {
   Badge,
   Card,
@@ -35,11 +34,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: SP
   });
 
   const canWriteInventory = hasPermission(ctx.role, "inventory:write");
-  const activeCat = ((BUSINESS_CATEGORIES as readonly string[]).includes(
-    data.organization.businessCategory,
-  )
-    ? data.organization.businessCategory
-    : "REPAIR") as BusinessCategory;
+  const industry = getIndustryConfig(data.organization.businessCategory);
+  const activeCat = industry.category;
 
   return (
     <>
@@ -47,12 +43,11 @@ export default async function InventoryPage({ searchParams }: { searchParams: SP
         title="Inventory, Spare Parts & Stock Ledger"
         subtitle={`Real-time SKU stock levels, spare parts valuation, and immutable stock movements for ${data.organization.name} (${BUSINESS_CATEGORY_LABELS[activeCat]})`}
         actions={
-          <>
-            <LinkButton href="/verticals/repair" variant="secondary">
-              Repair Parts Bench
+          industry.inventoryAction ? (
+            <LinkButton href={industry.inventoryAction.href} variant="secondary">
+              {industry.inventoryAction.label}
             </LinkButton>
-            <LinkButton href="/verticals/retail">Retail POS &amp; Purchasing</LinkButton>
-          </>
+          ) : undefined
         }
       />
 

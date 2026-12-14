@@ -10,12 +10,12 @@ const FAQ_SECTIONS = [
         a: "Yes. A single authenticated user can create or join multiple organization workspaces across all six supported categories (Repair, Home Services, Salon, Coaching, Retail POS, and Agencies) and switch between them instantaneously. Each organization also supports multiple physical branches with role-scoped branch access.",
       },
       {
-        q: "How does BizFlow prevent floating-point rounding errors in financial reports?",
-        a: "Every monetary value across all 79 PostgreSQL tables—whether a repair estimate, spare part cost, GST POS tax line, salon stylist commission, coaching fee installment, or agency retainer—is stored and calculated in integer paise (1 INR = 100 paise).",
+        q: "How does BizFlow keep payment and financial totals accurate?",
+        a: "Every monetary amount across BizFlow—whether a repair estimate, spare part cost, GST POS tax line, salon stylist commission, coaching fee installment, or agency retainer—is calculated with exact paisa-level precision so rounding mistakes never creep into your totals.",
       },
       {
         q: "Can a receptionist or technician delete a payment or alter financial history?",
-        a: "No. Payments, work order timeline events, and audit logs are protected by PostgreSQL append-only triggers (trg_immutable_payment, trg_immutable_audit_log, trg_immutable_work_order_event). Only an authorized Owner or Manager can void an erroneous payment, which preserves the original row and records a mandatory written audit reason.",
+        a: "No. Payments, work order timelines, and important business activities are permanently recorded and cannot be silently deleted. Only an authorized Owner or Manager can void an erroneous payment, which keeps the original record and saves a mandatory written reason.",
       },
     ],
   },
@@ -37,11 +37,11 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "Are diagnostic device photos and PDF documents publicly accessible?",
-        a: "Never. All evidence uploads are validated via binary magic-byte inspection and stored in a private Supabase Storage bucket (evidence-vault). Every file download is authenticated and verified against the caller's active organization membership.",
+        a: "Never. All uploaded photos and documents are verified for file safety and stored in private cloud storage. Every file download requires an active login and belongs strictly to your business workspace.",
       },
       {
-        q: "Does BizFlow send customer data to external AI models automatically?",
-        a: "No. By default, BizFlow uses a deterministic, local multilingual rules parser (English, Hindi, and Marathi) that runs entirely inside your application server. Optional Gemini multimodal extraction and Meta WhatsApp Cloud webhooks only activate if the workspace owner explicitly configures live API credentials.",
+        q: "Does BizFlow AI Assistant make changes to my business records automatically?",
+        a: "No. BizFlow AI Assistant is designed strictly to assist your team—helping draft replies, summarize insights, and organize incoming messages in English, Hindi, and Marathi. Every work order, payment, or customer message still requires your review and confirmation before saving.",
       },
     ],
   },

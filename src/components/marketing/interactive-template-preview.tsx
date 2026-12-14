@@ -557,7 +557,7 @@ export function InteractiveTemplatePreview() {
                   MoneyGuard · {activeTicket.code}
                 </p>
                 <span className="rounded border border-[#E6E4DD] bg-white px-2 py-0.5 text-[11px] font-medium text-[#6E6C65]">
-                  Integer-Paise Exact
+                  Accurate Payment Tracking
                 </span>
               </div>
 

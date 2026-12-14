@@ -30,7 +30,7 @@ const PROBLEMS = [
   {
     problem: "Devices get handed back before final balance is collected",
     solution:
-      "MoneyGuard tracks integer-paise balances on every job and triggers an immediate DELIVERED_UNPAID or READY_UNPAID leakage alert.",
+      "MoneyGuard tracks exact balances on every job and flags unpaid deliveries immediately before revenue slips away.",
   },
   {
     problem: "Field technicians collect cash that never reconciles at day end",
@@ -40,7 +40,7 @@ const PROBLEMS = [
   {
     problem: "Staff accidentally overwrite or delete payment records",
     solution:
-      "Payments, work order events, and audit logs are strictly append-only. Corrections require an authorized void with a mandatory written reason.",
+      "Important payment and job activities are permanently recorded. Corrections require an authorized void with a mandatory written reason.",
   },
 ];
 
@@ -77,9 +77,9 @@ const CORE_CAPABILITIES = [
   },
   {
     icon: Database,
-    title: "Append-Only Audit Trail",
+    title: "Complete Activity History",
     description:
-      "Every status transition, quote update, payment, void, cost entry, and cash settlement writes a permanent, timestamped event to the organization audit log.",
+      "Every status change, quote update, payment, void, cost entry, and cash settlement is automatically recorded in your business activity log.",
   },
 ];
 
@@ -88,7 +88,7 @@ const WORKFLOW_STEPS = [
     step: "01",
     title: "Intake & Asset Registration",
     detail:
-      "Reception logs the customer, device/appliance model, serial number, reported issue, and quoted price in under 45 seconds—or uses the Multilingual AI Intake desk.",
+      "Reception logs the customer, device/appliance model, serial number, reported issue, and quoted price in under 45 seconds—or uses the Voice & Message Assistant.",
   },
   {
     step: "02",
@@ -607,10 +607,10 @@ export default function HomePage() {
               <div className="bf-interactive-card h-full rounded-lg border border-[#E6E4DD] bg-[#FAF8F5] p-5">
                 <ShieldCheck className="h-5 w-5 text-[#1B4332]" />
                 <h3 className="mt-3 text-base font-semibold text-[#141413]">
-                  PostgreSQL Row-Level Security
+                  Your Business Information Stays Private
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#6E6C65]">
-                  Every table is scoped to your organization ID and protected by server-side tenant resolution and PostgreSQL RLS policies.
+                  Every customer, invoice, job, and payment belongs strictly to your business workspace, protected by secure login and team access controls.
                 </p>
               </div>
             </ScrollReveal>
@@ -619,10 +619,10 @@ export default function HomePage() {
               <div className="bf-interactive-card h-full rounded-lg border border-[#E6E4DD] bg-[#FAF8F5] p-5">
                 <Lock className="h-5 w-5 text-[#1B4332]" />
                 <h3 className="mt-3 text-base font-semibold text-[#141413]">
-                  Private Evidence Storage
+                  Private Photo &amp; Document Storage
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#6E6C65]">
-                  Customer device photos and diagnostic files are never stored in public buckets. Every download streams through an authenticated tenant-ownership check.
+                  Customer device photos and job files are never exposed publicly. Every file can only be viewed by signed-in members of your team.
                 </p>
               </div>
             </ScrollReveal>
@@ -631,10 +631,10 @@ export default function HomePage() {
               <div className="bf-interactive-card h-full rounded-lg border border-[#E6E4DD] bg-[#FAF8F5] p-5">
                 <Wrench className="h-5 w-5 text-[#1B4332]" />
                 <h3 className="mt-3 text-base font-semibold text-[#141413]">
-                  Integer-Paise Financial Precision
+                  Accurate Payment Tracking
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#6E6C65]">
-                  All quotes, payments, costs, and technician settlements are stored and computed in integer paise (1 INR = 100 paise) to eliminate floating-point errors.
+                  All quotes, payments, job costs, and technician cash handovers are tracked to the exact paisa with complete activity records so nothing goes missing.
                 </p>
               </div>
             </ScrollReveal>

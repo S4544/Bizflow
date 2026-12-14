@@ -65,20 +65,20 @@ export default function RegisterPage() {
       <div className="mb-5">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F0EC] px-3 py-1 text-xs font-semibold text-[#1B4332]">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Instant Setup · All 6 Business Suites Included</span>
+          <span>Tailored Workspace for Your Business Type</span>
         </div>
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#141413]">
           Create your BizFlow account
         </h2>
         <p className="mt-1 text-sm text-[#6E6C65]">
-          Register in 30 seconds to launch your organization workspace.
+          Register in 30 seconds to launch a workspace configured for your industry.
         </p>
       </div>
 
-      {/* Emoji-Tagged Business Category Selector Preview (CRMForce Register style) */}
+      {/* Business Type Selector */}
       <div className="mb-4">
         <p className="mb-1.5 text-xs font-semibold text-[#3D3C38]">
-          Primary business suite you plan to use (configurable at onboarding):
+          Select your business type (your dashboard &amp; tools will be configured for this industry):
         </p>
         <div className="grid grid-cols-2 gap-1.5">
           {PREVIEW_CATEGORIES.map((cat) => {

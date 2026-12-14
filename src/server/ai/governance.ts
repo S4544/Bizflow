@@ -21,6 +21,7 @@ export interface AiFeatureToggleMap {
   quotationAssistant: boolean;
   documentExtraction: boolean;
   inventorySuggestions: boolean;
+  globalAssistant: boolean;
 }
 
 export interface AiUsageCounters {
@@ -56,6 +57,7 @@ function defaultFeatures(): AiFeatureToggleMap {
     quotationAssistant: true,
     documentExtraction: true,
     inventorySuggestions: true,
+    globalAssistant: true,
   };
 }
 
@@ -361,6 +363,26 @@ export const aiGovernanceService = {
           source: params.source,
           promptTokens: params.promptTokens ?? 0,
           outputTokens: params.outputTokens ?? 0,
+        }),
+      },
+    });
+  },
+
+  async recordFeedback(
+    ctx: RequestContext,
+    input: { rating: "HELPFUL" | "UNHELPFUL"; currentPath: string },
+  ): Promise<void> {
+    await db.auditLog.create({
+      data: {
+        organizationId: ctx.organizationId,
+        actor: ctx.actor,
+        action: `ai.globalAssistant.feedback.${input.rating.toLowerCase()}`,
+        entityType: "AIAssistant",
+        entityId: "globalAssistant",
+        detail: JSON.stringify({
+          rating: input.rating,
+          currentPath: input.currentPath.slice(0, 120),
+          role: ctx.role,
         }),
       },
     });

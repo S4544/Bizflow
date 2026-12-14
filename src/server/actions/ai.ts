@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { run } from "./helpers";
 import { aiAssistantService } from "@/server/services/ai-assistant.service";
 import { aiGovernanceService } from "@/server/ai/governance";
-import { updateAiSettingsSchema } from "@/server/ai/schemas";
+import { globalAssistantFeedbackSchema, updateAiSettingsSchema } from "@/server/ai/schemas";
 
 export async function assistWorkOrderAction(input: {
   description: string;
@@ -65,4 +65,12 @@ export async function updateAiSettingsAction(raw: unknown) {
     revalidatePath("/settings");
     return updated;
   }, "settings:manage");
+}
+
+export async function submitGlobalAssistantFeedbackAction(raw: unknown) {
+  return run(async (ctx) => {
+    const parsed = globalAssistantFeedbackSchema.parse(raw);
+    await aiGovernanceService.recordFeedback(ctx, parsed);
+    return { recorded: true };
+  }, "dashboard:view");
 }

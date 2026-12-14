@@ -16,10 +16,11 @@ import {
   BUSINESS_CATEGORIES,
   BUSINESS_CATEGORY_LABELS,
   BUSINESS_SUBTYPES,
+  DEFAULT_CATEGORY_MODULES,
   LANGUAGES,
-  MODULE_KEYS,
   TEMPLATE_IDS,
   type BusinessCategory,
+  type StaffRole,
 } from "@/domain/models/constants";
 import type { IntakeIntegrationStatus } from "@/features/voice-desk/voice-desk-client";
 import { AiGovernanceSettingsPanel, type AiMonitoringProps } from "@/features/ai/ai-panels";
@@ -42,6 +43,7 @@ interface Props {
     ticketPrefix: string;
   };
   organizationId?: string;
+  userRole?: StaffRole;
   businessCategory?: BusinessCategory;
   businessSubtype?: string;
   branches?: Array<{
@@ -64,6 +66,7 @@ interface Props {
 export function SettingsClient({
   initial,
   organizationId,
+  userRole = "OWNER",
   businessCategory = "REPAIR",
   businessSubtype = "",
   branches = [],
@@ -73,11 +76,14 @@ export function SettingsClient({
 }: Props) {
   const t = useT();
   const router = useRouter();
+  const isOwner = userRole === "OWNER";
   const [form, setForm] = useState(initial);
   const [catState, setCatState] = useState<BusinessCategory>(businessCategory);
   const [subState, setSubState] = useState<string>(
     businessSubtype || BUSINESS_SUBTYPES[businessCategory][0] || "",
   );
+  const [showCategoryChange, setShowCategoryChange] = useState(false);
+  const [confirmCategoryChange, setConfirmCategoryChange] = useState(false);
   const [branchCode, setBranchCode] = useState("");
   const [branchName, setBranchName] = useState("");
   const [branchCity, setBranchCity] = useState(initial.city || "");
@@ -252,66 +258,118 @@ export function SettingsClient({
         <FormMessage error={archMsg.error} success={archMsg.success} />
 
         <div className="mt-3 grid gap-6 lg:grid-cols-2">
-          {/* Business Category & Subtype Switcher */}
+          {/* Business Category (Locked — Explicit Controlled Owner Action) */}
           <div className="rounded-lg border border-[#E6E4DD] bg-[#FAF8F5] p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-[#1B4332]">
-              Active Business Vertical
+              Active Business Type
             </p>
-            <div className="mt-3 space-y-3">
-              <Field label="Primary Business Category" htmlFor="set-cat">
-                <Select
-                  id="set-cat"
-                  value={catState}
-                  onChange={(e) => {
-                    const next = e.target.value as BusinessCategory;
-                    setCatState(next);
-                    setSubState(BUSINESS_SUBTYPES[next][0] ?? "");
+            <div className="mt-2.5 rounded-md border border-[#E6E4DD] bg-white px-3 py-2.5">
+              <p className="text-sm font-semibold text-[#141413]">
+                {BUSINESS_CATEGORY_LABELS[businessCategory]}
+              </p>
+              {businessSubtype && (
+                <p className="mt-0.5 text-xs text-[#6E6C65]">{businessSubtype}</p>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-[#6E6C65]">
+              Your dashboard, sidebar navigation, quick actions, and modules are locked to this industry so staff only see relevant tools.
+            </p>
+
+            {isOwner ? (
+              <div className="mt-3 border-t border-[#E6E4DD] pt-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setShowCategoryChange((v) => !v);
+                    setConfirmCategoryChange(false);
                   }}
                 >
-                  {BUSINESS_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {BUSINESS_CATEGORY_LABELS[c]}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Industry Specialization / Subtype" htmlFor="set-sub">
-                <Select
-                  id="set-sub"
-                  value={subState}
-                  onChange={(e) => setSubState(e.target.value)}
-                >
-                  {BUSINESS_SUBTYPES[catState].map((sub) => (
-                    <option key={sub} value={sub}>
-                      {sub}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Button
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  start(async () => {
-                    setArchMsg({});
-                    const res = await switchBusinessCategoryAction({
-                      businessCategory: catState,
-                      businessSubtype: subState,
-                    });
-                    if (!res.ok) {
-                      setArchMsg({ error: res.error });
-                      return;
-                    }
-                    setArchMsg({
-                      success: `Switched active workspace suite to ${BUSINESS_CATEGORY_LABELS[catState]}. Historical data is preserved.`,
-                    });
-                    router.refresh();
-                  })
-                }
-              >
-                Update Business Vertical
-              </Button>
-            </div>
+                  {showCategoryChange
+                    ? "Cancel Industry Change"
+                    : "Change Business Type (Owner Only)"}
+                </Button>
+
+                {showCategoryChange && (
+                  <div className="mt-3 space-y-3 rounded-md border border-amber-200 bg-amber-50/70 p-3">
+                    <p className="text-xs font-medium text-amber-900">
+                      Controlled Owner Action: changing your business type reconfigures workspace navigation and enabled modules. Historical business records are preserved.
+                    </p>
+                    <Field label="New Business Category" htmlFor="set-cat">
+                      <Select
+                        id="set-cat"
+                        value={catState}
+                        onChange={(e) => {
+                          const next = e.target.value as BusinessCategory;
+                          setCatState(next);
+                          setSubState(BUSINESS_SUBTYPES[next][0] ?? "");
+                        }}
+                      >
+                        {BUSINESS_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>
+                            {BUSINESS_CATEGORY_LABELS[c]}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Industry Specialization / Subtype" htmlFor="set-sub">
+                      <Select
+                        id="set-sub"
+                        value={subState}
+                        onChange={(e) => setSubState(e.target.value)}
+                      >
+                        {BUSINESS_SUBTYPES[catState].map((sub) => (
+                          <option key={sub} value={sub}>
+                            {sub}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <label className="flex cursor-pointer items-start gap-2 text-xs text-[#141413]">
+                      <input
+                        type="checkbox"
+                        checked={confirmCategoryChange}
+                        onChange={(e) => setConfirmCategoryChange(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-[#1B4332]"
+                      />
+                      <span>
+                        I confirm I want to change this organization&apos;s business type to{" "}
+                        <b>{BUSINESS_CATEGORY_LABELS[catState]}</b>.
+                      </span>
+                    </label>
+                    <Button
+                      type="button"
+                      disabled={pending || !confirmCategoryChange}
+                      onClick={() =>
+                        start(async () => {
+                          setArchMsg({});
+                          const res = await switchBusinessCategoryAction({
+                            businessCategory: catState,
+                            businessSubtype: subState,
+                          });
+                          if (!res.ok) {
+                            setArchMsg({ error: res.error });
+                            return;
+                          }
+                          setShowCategoryChange(false);
+                          setConfirmCategoryChange(false);
+                          setArchMsg({
+                            success: `Business category updated to ${BUSINESS_CATEGORY_LABELS[catState]}. Historical data is preserved.`,
+                          });
+                          router.refresh();
+                        })
+                      }
+                    >
+                      Confirm Business Type Change
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-[#6E6C65]">
+                Only the organization Owner can change the business category.
+              </p>
+            )}
           </div>
 
           {/* Multi-Branch Management */}
@@ -394,13 +452,13 @@ export function SettingsClient({
           </div>
         </div>
 
-        {/* Configurable Feature Modules */}
+        {/* Configurable Feature Modules (Scoped Strictly to Active Business Category) */}
         <div className="mt-5 border-t border-[#E6E4DD] pt-4">
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#6E6C65]">
-            Configurable Workspace Modules (Click to Enable / Disable)
+            Enabled Modules for {BUSINESS_CATEGORY_LABELS[businessCategory]} (Click to Toggle)
           </p>
           <div className="flex flex-wrap gap-2">
-            {MODULE_KEYS.map((key) => {
+            {DEFAULT_CATEGORY_MODULES[businessCategory].map((key) => {
               const found = modules.find((m) => m.moduleKey === key);
               const enabled = found?.enabled ?? false;
               return (
@@ -441,91 +499,65 @@ export function SettingsClient({
 
       {integrationStatus && (
         <Card id="integrations">
-          <CardTitle>AI Intake &amp; Messaging Integrations</CardTitle>
+          <CardTitle>Connected Services</CardTitle>
           <p className="mb-4 text-xs text-[#6E6C65]">
-            Server-side adapter status for Multilingual AI Intake. API keys and secrets are configured exclusively in server environment variables (<code className="rounded bg-[#F3F1EC] px-1 py-0.5">.env</code>) and are never exposed to the browser.
+            Manage connected services for your workspace. All credentials and account tokens are protected securely on our servers.
           </p>
 
           <div className="grid gap-4 md:grid-cols-2">
-            {/* Gemini Multimodal AI Card */}
+            {/* BizFlow AI Assistant Card */}
             <div className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[#141413]">
-                  Google Gemini Multimodal AI
+                  BizFlow AI Assistant
                 </span>
                 <Badge tone={integrationStatus.gemini.connected ? "green" : "amber"}>
-                  {integrationStatus.gemini.connected ? "Connected" : "Not Connected"}
+                  {integrationStatus.gemini.connected ? "Available" : "Temporarily Unavailable"}
                 </Badge>
               </div>
               <p className="mt-1.5 text-xs text-[#6E6C65]">
-                Extracts structured work-order fields from Marathi, Hindi, English, voice notes, device photos, and PDFs.
+                Helps extract work-order details from English, Hindi, and Marathi messages, voice notes, photos, and documents, and powers your workspace assistant.
               </p>
               <div className="mt-3 space-y-1 text-xs text-[#3D3C38]">
-                <p>
-                  <b>Configured Model:</b>{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-mono">
-                    {integrationStatus.gemini.model}
-                  </code>
-                </p>
-                {integrationStatus.gemini.missingEnvVars.length > 0 ? (
-                  <p className="text-[#B45309]">
-                    <b>Missing Server Env:</b>{" "}
-                    <code className="font-mono">
-                      {integrationStatus.gemini.missingEnvVars.join(", ")}
-                    </code>
+                {integrationStatus.gemini.connected ? (
+                  <p className="text-[#15803D]">
+                    <b>Status:</b> Active and ready across your workspace.
                   </p>
                 ) : (
-                  <p className="text-[#15803D]">
-                    <b>Server Key Status:</b> GEMINI_API_KEY configured server-side.
+                  <p className="text-[#B45309]">
+                    Our AI Assistant is temporarily unavailable. Please try again later or continue manually.
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Meta WhatsApp Cloud API Card */}
+            {/* WhatsApp Business Card (Coming Soon for Self-Service Multi-Tenant) */}
             <div className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[#141413]">
-                  Meta WhatsApp Cloud API
+                  WhatsApp Business Messaging
                 </span>
-                <Badge
-                  tone={
-                    integrationStatus.whatsapp.connected
-                      ? "green"
-                      : integrationStatus.whatsapp.webhookReady
-                        ? "amber"
-                        : "gray"
-                  }
-                >
-                  {integrationStatus.whatsapp.connected
-                    ? "Connected"
-                    : integrationStatus.whatsapp.webhookReady
-                      ? "Partial (Webhook Ready)"
-                      : "Not Connected"}
+                <Badge tone={integrationStatus.whatsapp.connected ? "green" : "amber"}>
+                  {integrationStatus.whatsapp.connected ? "Connected" : "Coming Soon"}
                 </Badge>
               </div>
               <p className="mt-1.5 text-xs text-[#6E6C65]">
-                Receives signature-verified inbound WhatsApp messages and media directly into the AI Intake review queue.
+                Connect your business&apos;s own WhatsApp Business number to receive customer enquiries and send approved updates directly from BizFlow.
               </p>
-              <div className="mt-3 space-y-1 text-xs text-[#3D3C38]">
-                <p>
-                  <b>Webhook Callback Path:</b>{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-mono">
-                    {integrationStatus.whatsapp.webhookEndpoint}
-                    {organizationId ? `?orgId=${organizationId}` : ""}
-                  </code>
-                </p>
-                {integrationStatus.whatsapp.missingEnvVars.length > 0 ? (
-                  <p className="text-[#B45309]">
-                    <b>Missing Server Env:</b>{" "}
-                    <code className="font-mono">
-                      {integrationStatus.whatsapp.missingEnvVars.join(", ")}
-                    </code>
+              <div className="mt-3 space-y-2 text-xs text-[#3D3C38]">
+                {integrationStatus.whatsapp.connected ? (
+                  <p className="text-[#15803D]">
+                    <b>Status:</b> Connected for your workspace.
                   </p>
                 ) : (
-                  <p className="text-[#15803D]">
-                    <b>Server Credentials:</b> Verify token, HMAC app secret, and Graph token configured.
-                  </p>
+                  <>
+                    <p className="text-[#6E6C65]">
+                      This feature is coming soon. We&apos;re working to make it available in a future update.
+                    </p>
+                    <Button type="button" variant="secondary" disabled>
+                      Connect WhatsApp Business (Coming Soon)
+                    </Button>
+                  </>
                 )}
               </div>
             </div>

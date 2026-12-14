@@ -345,7 +345,7 @@ export function VoiceDeskClient({
 
   return (
     <div className="space-y-6">
-      {/* Honest Integration Status Bar */}
+      {/* Service Status Bar */}
       <div className="rounded-lg border border-[#E6E4DD] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -355,45 +355,27 @@ export function VoiceDeskClient({
                   integrationStatus.gemini.connected ? "bg-[#15803D]" : "bg-[#B45309]"
                 }`}
               />
-              <span className="font-semibold text-[#141413]">Gemini Multimodal AI:</span>
+              <span className="font-semibold text-[#141413]">BizFlow AI Assistant:</span>
               <Badge tone={integrationStatus.gemini.connected ? "green" : "amber"}>
-                {integrationStatus.gemini.connected
-                  ? `Connected (${integrationStatus.gemini.model})`
-                  : "Not Connected"}
+                {integrationStatus.gemini.connected ? "Available" : "Temporarily Unavailable"}
               </Badge>
             </div>
 
             <div className="flex items-center gap-2 rounded-md border border-[#E6E4DD] bg-[#FAF8F5] px-3 py-1.5">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  integrationStatus.whatsapp.connected
-                    ? "bg-[#15803D]"
-                    : integrationStatus.whatsapp.webhookReady
-                      ? "bg-[#B45309]"
-                      : "bg-[#6E6C65]"
+                  integrationStatus.whatsapp.connected ? "bg-[#15803D]" : "bg-[#6E6C65]"
                 }`}
               />
-              <span className="font-semibold text-[#141413]">Meta WhatsApp Cloud API:</span>
-              <Badge
-                tone={
-                  integrationStatus.whatsapp.connected
-                    ? "green"
-                    : integrationStatus.whatsapp.webhookReady
-                      ? "amber"
-                      : "gray"
-                }
-              >
-                {integrationStatus.whatsapp.connected
-                  ? "Connected"
-                  : integrationStatus.whatsapp.webhookReady
-                    ? "Webhook Ready (Partial)"
-                    : "Not Connected"}
+              <span className="font-semibold text-[#141413]">WhatsApp Business Messaging:</span>
+              <Badge tone={integrationStatus.whatsapp.connected ? "green" : "gray"}>
+                {integrationStatus.whatsapp.connected ? "Connected" : "Coming Soon"}
               </Badge>
             </div>
 
             <div className="flex items-center gap-2 rounded-md border border-[#E6E4DD] bg-[#FAF8F5] px-3 py-1.5">
-              <span className="font-semibold text-[#141413]">Fallback Rules Engine:</span>
-              <Badge tone="green">DEMO_RULES (Deterministic · Not AI)</Badge>
+              <span className="font-semibold text-[#141413]">Review Before Saving:</span>
+              <Badge tone="green">Enabled</Badge>
             </div>
           </div>
 
@@ -401,20 +383,20 @@ export function VoiceDeskClient({
             href="/settings#integrations"
             className="text-xs font-semibold text-[#1B4332] hover:underline"
           >
-            View Integration Setup →
+            Connected Services →
           </Link>
         </div>
 
         {!integrationStatus.gemini.connected && (
           <p className="mt-2.5 text-xs text-[#6E6C65]">
-            <b>Note:</b> <code className="rounded bg-[#F3F1EC] px-1 py-0.5">GEMINI_API_KEY</code> is not configured in server environment variables. Submissions currently run through the deterministic <b>Demo Rules Parser (DEMO_RULES)</b> so you can exercise the full multilingual human-review workflow safely.
+            Our AI Assistant is temporarily unavailable. Please try again later or continue manually with standard message processing — every draft still requires your review before saving.
           </p>
         )}
       </div>
 
-      {/* Main 2-Column Intake & Human Review Workspace */}
+      {/* Main 2-Column Intake & Review Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* LEFT COLUMN: New Multimodal Intake Form */}
+        {/* LEFT COLUMN: New Voice & Message Intake Form */}
         <Card className="lg:col-span-5">
           <CardTitle>{t("voice.step1")}</CardTitle>
           <p className="mb-4 text-xs text-[#6E6C65]">
@@ -440,7 +422,7 @@ export function VoiceDeskClient({
                 </Select>
               </Field>
 
-              <Field label="Extraction Engine" htmlFor="v-parser">
+              <Field label="Message Processing" htmlFor="v-parser">
                 <Select
                   id="v-parser"
                   value={parserMode}
@@ -448,12 +430,10 @@ export function VoiceDeskClient({
                     setParserMode(e.target.value as "AUTO" | "GEMINI" | "DEMO_RULES")
                   }
                 >
-                  <option value="AUTO">
-                    Auto ({integrationStatus.gemini.connected ? "Gemini AI" : "Demo Rules"})
-                  </option>
-                  <option value="DEMO_RULES">Demo Rules Parser (Not AI)</option>
+                  <option value="AUTO">Automatic</option>
+                  <option value="DEMO_RULES">Standard Processing</option>
                   <option value="GEMINI">
-                    Gemini Multimodal AI {!integrationStatus.gemini.connected ? "(Requires Key)" : ""}
+                    BizFlow AI Assistant {!integrationStatus.gemini.connected ? "(Unavailable)" : ""}
                   </option>
                 </Select>
               </Field>
@@ -932,7 +912,9 @@ export function VoiceDeskClient({
                       >
                         {d.status}
                       </Badge>
-                      <Badge tone={d.parser === "GEMINI" ? "green" : "gray"}>{d.parser}</Badge>
+                      <Badge tone={d.parser === "GEMINI" ? "green" : "gray"}>
+                        {d.parser === "GEMINI" ? "BizFlow AI Assistant" : "Standard Processing"}
+                      </Badge>
                       <Badge tone="blue">{d.language.toUpperCase()}</Badge>
                       {ex.sourceChannel && <Badge tone="green">{ex.sourceChannel}</Badge>}
                       {ex.mediaAttachment && (

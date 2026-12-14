@@ -1697,7 +1697,7 @@ export function CoachingVerticalClient({
                   if (!res.ok) setMsg({ error: res.error });
                   else {
                     setMsg({
-                      success: "Student admitted and integer-paise fee installments generated.",
+                      success: "Student admitted and fee installments generated.",
                     });
                     setAdmForm({ ...admForm, rollNumber: "", fullName: "", phone: "" });
                     router.refresh();

@@ -18,6 +18,7 @@ export const AI_FEATURE_KEYS = [
   "quotationAssistant",
   "documentExtraction",
   "inventorySuggestions",
+  "globalAssistant",
 ] as const;
 
 export type AiFeatureKey = (typeof AI_FEATURE_KEYS)[number];
@@ -30,6 +31,7 @@ export const AI_FEATURE_LABELS: Record<AiFeatureKey, string> = {
   quotationAssistant: "Quotation & Estimate Assistant",
   documentExtraction: "Document & Media Intake Extraction",
   inventorySuggestions: "Inventory & Operational Suggestions",
+  globalAssistant: "Website-Wide AI Assistant",
 };
 
 /**
@@ -216,6 +218,55 @@ export const inventorySuggestionsOutputSchema = z.object({
 });
 
 export type InventorySuggestionsOutput = z.infer<typeof inventorySuggestionsOutputSchema>;
+
+// ============================================================================
+// H. Website-Wide Read-Only AI Assistant
+// ============================================================================
+
+export const globalAssistantHistoryItemSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(1000),
+});
+
+export const globalAssistantInputSchema = z.object({
+  message: z.string().trim().min(2, "Please enter a question.").max(1500),
+  currentPath: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(/^\/[a-zA-Z0-9\-_/]*$/, "Invalid page path.")
+    .default("/dashboard"),
+  dateRangeKey: z.enum(["today", "7d", "30d", "90d", "all"]).default("30d"),
+  language: z.enum(LANGUAGES).default("en"),
+  history: z.array(globalAssistantHistoryItemSchema).max(6).default([]),
+});
+
+export const globalAssistantOutputSchema = z.object({
+  reply: z.string().trim().min(5).max(2200),
+  steps: z.array(z.string().trim().min(2).max(240)).max(6).default([]),
+  suggestedRoutes: z
+    .array(
+      z.object({
+        href: z.string().trim().min(1).max(80),
+        label: z.string().trim().min(2).max(60),
+      }),
+    )
+    .max(4)
+    .default([]),
+  followUpPrompts: z.array(z.string().trim().min(3).max(120)).max(3).default([]),
+});
+
+export type GlobalAssistantOutput = z.infer<typeof globalAssistantOutputSchema>;
+
+export const globalAssistantFeedbackSchema = z.object({
+  rating: z.enum(["HELPFUL", "UNHELPFUL"]),
+  currentPath: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(/^\/[a-zA-Z0-9\-_/]*$/)
+    .default("/dashboard"),
+});
 
 // ============================================================================
 // Admin AI Governance Settings

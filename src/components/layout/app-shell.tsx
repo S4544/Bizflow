@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import {
   BarChart3,
   Bell,
@@ -43,58 +43,34 @@ import { LANGUAGE_LABELS } from "@/i18n";
 import { TEMPLATES } from "@/templates";
 import { setLanguageAction } from "@/server/actions/preferences";
 import { setTemplateAction } from "@/server/actions";
-import { switchBusinessCategoryAction } from "@/server/actions/multibusiness";
 import { logoutAction } from "@/server/actions/auth";
 import { switchOrganizationAction } from "@/server/actions/organization";
 import {
-  BUSINESS_CATEGORIES,
-  BUSINESS_CATEGORY_LABELS,
   type BusinessCategory,
   type Language,
   type StaffRole,
 } from "@/domain/models/constants";
+import {
+  getIndustryConfig,
+  type SearchTargetHref,
+  type SharedNavHref,
+} from "@/domain/models/industry-config";
 import type { UserOrganizationOption } from "@/server/context";
+import { FloatingAiAssistant } from "@/features/ai/floating-assistant";
 
 const ALL_ROLES: StaffRole[] = ["OWNER", "MANAGER", "STAFF", "RECEPTIONIST", "TECHNICIAN"];
 
-const VERTICAL_HUB_NAV: Record<
-  BusinessCategory,
-  { href: string; label: string; icon: typeof Wrench }
-> = {
-  REPAIR: {
-    href: "/verticals/repair",
-    label: "Repair · Parts & Diagnostics",
-    icon: Wrench,
-  },
-  HOME_SERVICES: {
-    href: "/verticals/home-services",
-    label: "Home Services · Visits & AMC",
-    icon: Home,
-  },
-  SALON: {
-    href: "/verticals/salon",
-    label: "Salon · Appointments & POS",
-    icon: Scissors,
-  },
-  COACHING: {
-    href: "/verticals/coaching",
-    label: "Coaching · Batches & Fees",
-    icon: GraduationCap,
-  },
-  RETAIL: {
-    href: "/verticals/retail",
-    label: "Retail · POS & Inventory",
-    icon: ShoppingBag,
-  },
-  AGENCY: {
-    href: "/verticals/agency",
-    label: "Agency · Projects & Time",
-    icon: Briefcase,
-  },
+const VERTICAL_HUB_ICONS: Record<BusinessCategory, typeof Wrench> = {
+  REPAIR: Wrench,
+  HOME_SERVICES: Home,
+  SALON: Scissors,
+  COACHING: GraduationCap,
+  RETAIL: ShoppingBag,
+  AGENCY: Briefcase,
 };
 
 const NAV: Array<{
-  href: string;
+  href: SharedNavHref;
   key: string;
   labelOverride?: string;
   icon: typeof LayoutDashboard;
@@ -132,7 +108,7 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   inventory: "Inventory & Stock",
   partners: "Partners & Payables",
   "early-warnings": "Alerts & Exceptions",
-  "voice-desk": "Multilingual AI Intake",
+  "voice-desk": "Voice & Message Assistant",
   staff: "Employees & Technicians",
   reports: "Reports & Analytics",
   billing: "Subscription & Billing",
@@ -193,19 +169,25 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const industryConfig = getIndustryConfig(businessCategory);
+  const activeCategory = industryConfig.category;
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchTarget, setSearchTarget] = useState<"/work-orders" | "/customers" | "/invoices" | "/inventory">("/work-orders");
+  const [searchTarget, setSearchTarget] = useState<SearchTargetHref>(
+    industryConfig.searchTargets[0]?.value ?? "/customers",
+  );
   const [, startTransition] = useTransition();
 
   const canManageSettings = userRole === "OWNER" || userRole === "MANAGER";
-  const visibleNav = NAV.filter((item) => item.roles.includes(userRole));
+  const visibleNav = NAV.filter(
+    (item) =>
+      item.roles.includes(userRole) &&
+      industryConfig.visibleNavHrefs.includes(item.href),
+  );
   const activeTemplateLabel = (TEMPLATES as Record<string, { label: string } | undefined>)[template]?.label ?? template;
-  const activeCategory: BusinessCategory = (
-    BUSINESS_CATEGORIES.includes(businessCategory as BusinessCategory)
-      ? businessCategory
-      : "REPAIR"
-  ) as BusinessCategory;
-  const activeVerticalHub = VERTICAL_HUB_NAV[activeCategory];
+  const activeHubIcon = VERTICAL_HUB_ICONS[activeCategory];
+  const resolvedSearchTarget = industryConfig.searchTargets.some((t) => t.value === searchTarget)
+    ? searchTarget
+    : (industryConfig.searchTargets[0]?.value ?? "/customers");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -222,10 +204,10 @@ export function AppShell({
     e.preventDefault();
     const q = searchQuery.trim();
     if (!q) {
-      router.push(searchTarget);
+      router.push(resolvedSearchTarget);
       return;
     }
-    router.push(`${searchTarget}?q=${encodeURIComponent(q)}`);
+    router.push(`${resolvedSearchTarget}?q=${encodeURIComponent(q)}`);
   };
 
   const segments = pathname.split("/").filter(Boolean);
@@ -309,37 +291,15 @@ export function AppShell({
       {!collapsed && (
         <div className="space-y-2.5 border-b border-[#E6E4DD] px-4 py-3">
           <div>
-            <label
-              htmlFor="category-select"
-              className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#6E6C65]"
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6E6C65]">
+              Business Type
+            </p>
+            <div
+              className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#1B4332]"
+              data-testid="active-business-category"
             >
-              Business Category
-            </label>
-            {canManageSettings ? (
-              <select
-                id="category-select"
-                value={activeCategory}
-                onChange={(e) =>
-                  startTransition(async () => {
-                    await switchBusinessCategoryAction({
-                      businessCategory: e.target.value,
-                    });
-                    router.refresh();
-                  })
-                }
-                className="min-h-9 w-full rounded-md border border-[#CFCBC0] bg-white px-2 text-xs font-medium text-[#141413]"
-              >
-                {BUSINESS_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {BUSINESS_CATEGORY_LABELS[cat]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-medium text-[#3D3C38]">
-                {BUSINESS_CATEGORY_LABELS[activeCategory]}
-              </div>
-            )}
+              {industryConfig.label}
+            </div>
           </div>
 
           {(activeCategory === "REPAIR" || activeCategory === "HOME_SERVICES") && (
@@ -379,14 +339,14 @@ export function AppShell({
       )}
 
       <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
-        {/* Primary Category Operations Hub */}
+        {/* Primary Industry Operations Hub */}
         {(() => {
-          const HubIcon = activeVerticalHub.icon;
-          const isHubActive = pathname === activeVerticalHub.href;
+          const HubIcon = activeHubIcon;
+          const isHubActive = pathname === industryConfig.verticalHref;
           return (
             <Link
-              href={activeVerticalHub.href}
-              title={activeVerticalHub.label}
+              href={industryConfig.verticalHref}
+              title={industryConfig.hubLabel}
               aria-current={isHubActive ? "page" : undefined}
               className={cn(
                 "mb-1.5 flex min-h-10 items-center gap-3 rounded-md border px-3 text-sm font-semibold transition-colors",
@@ -396,14 +356,14 @@ export function AppShell({
               )}
             >
               <HubIcon size={18} strokeWidth={1.75} aria-hidden />
-              {!collapsed && <span className="flex-1 truncate">{activeVerticalHub.label}</span>}
+              {!collapsed && <span className="flex-1 truncate">{industryConfig.hubLabel}</span>}
             </Link>
           );
         })()}
 
         {visibleNav.map(({ href, key, labelOverride, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + "/");
-          const navLabel = labelOverride ?? t(key);
+          const navLabel = industryConfig.navLabelOverrides[href] ?? labelOverride ?? t(key);
           return (
             <Link
               key={href}
@@ -430,34 +390,6 @@ export function AppShell({
             </Link>
           );
         })}
-
-        {!collapsed && (
-          <div className="mt-3 border-t border-[#E6E4DD] pt-2.5">
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#6E6C65]">
-              All 6 Business Suites
-            </p>
-            {(Object.keys(VERTICAL_HUB_NAV) as BusinessCategory[]).map((cat) => {
-              const item = VERTICAL_HUB_NAV[cat];
-              const VIcon = item.icon;
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={cat}
-                  href={item.href}
-                  className={cn(
-                    "flex min-h-8 items-center gap-2.5 rounded-md px-3 text-xs font-medium transition-colors",
-                    active
-                      ? "bg-brand-50 font-semibold text-brand-700"
-                      : "text-[#6E6C65] hover:bg-[#F3F1EC] hover:text-[#141413]",
-                  )}
-                >
-                  <VIcon size={14} strokeWidth={1.75} />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </nav>
 
       <div className="border-t border-[#E6E4DD] px-4 py-3">
@@ -570,14 +502,15 @@ export function AppShell({
             />
             <select
               aria-label="Search scope"
-              value={searchTarget}
-              onChange={(e) => setSearchTarget(e.target.value as typeof searchTarget)}
+              value={resolvedSearchTarget}
+              onChange={(e) => setSearchTarget(e.target.value as SearchTargetHref)}
               className="hidden rounded border border-[#E6E4DD] bg-[#FAF8F5] px-1.5 py-0.5 text-[11px] font-medium text-[#3D3C38] sm:inline-block"
             >
-              <option value="/work-orders">Jobs</option>
-              <option value="/customers">Customers</option>
-              <option value="/invoices">Invoices</option>
-              <option value="/inventory">Inventory</option>
+              {industryConfig.searchTargets.map((target) => (
+                <option key={target.value} value={target.value}>
+                  {target.label}
+                </option>
+              ))}
             </select>
           </form>
 
@@ -773,6 +706,17 @@ export function AppShell({
 
         <main className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-6">{children}</main>
       </div>
+
+      <Suspense fallback={null}>
+        <FloatingAiAssistant
+          organizationId={activeOrganizationId}
+          businessName={businessName}
+          businessCategory={activeCategory}
+          userRole={userRole}
+          actorName={ownerName}
+          language={language}
+        />
+      </Suspense>
     </div>
   );
 }

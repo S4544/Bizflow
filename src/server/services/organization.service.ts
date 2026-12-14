@@ -228,9 +228,16 @@ export const organizationService = {
   /**
    * Non-destructively switches an organization's primary business category and enables
    * that category's default modules without deleting any existing operational records.
+   * Restricted strictly to the organization OWNER as an explicit controlled settings action.
    */
   async switchBusinessCategory(ctx: RequestContext, raw: unknown) {
     assertPermission(ctx, "settings:manage");
+    if (ctx.role !== "OWNER") {
+      throw new AppError(
+        "Forbidden: only the organization OWNER can change the primary business category.",
+        "FORBIDDEN",
+      );
+    }
     const input = switchBusinessCategorySchema.parse(raw);
     const recommendedTemplate = defaultTemplateForCategory(input.businessCategory);
     const defaultMods = DEFAULT_CATEGORY_MODULES[input.businessCategory];

@@ -128,7 +128,7 @@ export const DEFAULT_SAAS_PLANS: Record<SubscriptionPlanCode, SubscriptionPlanDe
       "Up to 2,500 monthly work orders / POS sales",
       "5 GB private evidence vault",
       "Owner Command Centre & Partner Management",
-      "WhatsApp & Gemini AI Intake ready",
+      "BizFlow AI Assistant & Voice/Message Intake",
     ],
   },
   BUSINESS: {

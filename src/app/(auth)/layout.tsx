@@ -62,7 +62,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 Run your counter, service bench, inventory, and cash ledger in one place.
               </h1>
               <p className="mt-2.5 text-xs leading-relaxed text-[#D8E6DF] sm:text-sm">
-                Sign in or create your workspace to launch any of our 6 specialized industry applications with zero-drift integer-paise accounting.
+                Sign in or create your workspace to run your business with accurate payment tracking, private data protection, and team access controls.
               </p>
 
               {/* Animated Floating Workspace Preview Graphic */}
@@ -77,7 +77,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     </span>
                   </div>
                   <span className="rounded bg-[#10B981]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#6EE7B7]">
-                    RLS ACTIVE
+                    PRIVATE WORKSPACE
                   </span>
                 </div>
 
@@ -86,7 +86,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   viewBox="0 0 380 110"
                   className="mt-3 h-24 w-full"
                   role="img"
-                  aria-label="Visual diagram of 6 business suites connected to MoneyGuard ledger and PostgreSQL RLS"
+                  aria-label="Visual diagram of 6 business suites connected to MoneyGuard payment tracking and private workspace protection"
                 >
                   <rect x="4" y="8" width="110" height="42" rx="8" fill="#133124" stroke="#34D399" strokeWidth="1" />
                   <text x="16" y="26" fill="#6EE7B7" fontSize="9" fontWeight="bold">
@@ -114,10 +114,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     BIZFLOW CORE OS
                   </text>
                   <text x="166" y="62" fill="#141413" fontSize="9">
-                    Integer-Paise Ledger
+                    Accurate Payment Tracking
                   </text>
                   <text x="166" y="74" fill="#15803D" fontSize="8" fontWeight="bold">
-                    ● 79 Tables · 274 RLS
+                    ● Private &amp; Verified
                   </text>
 
                   <path d="M258 54 L286 54" stroke="#34D399" strokeWidth="2" />
@@ -153,15 +153,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs text-[#D8E6DF]">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" />
-                <span>PostgreSQL Tenant RLS Isolation</span>
+                <span>Your business information stays private</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-[#6EE7B7]" />
-                <span>HttpOnly Session &amp; 5-Role RBAC</span>
+                <span>Secure login with team access controls</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5 text-[#6EE7B7]" />
-                <span>Append-Only Audit Trail</span>
+                <span>Important business activities are recorded</span>
               </span>
             </div>
           </div>

@@ -194,3 +194,103 @@ export async function generateGeminiJson<T>(
     model: rawResult!.model,
   };
 }
+
+/**
+ * Streaming text helper reusing the exact same official `@google/genai` client configuration,
+ * timeout, transient startup retry, maxOutputTokens, secret-safe error sanitization,
+ * and final token usage metadata extraction.
+ */
+export async function streamGeminiText(
+  options: GeminiGenerateOptions,
+  onChunk: (textChunk: string) => void,
+): Promise<{
+  fullText: string;
+  usage: GeminiUsageMetadata;
+  model: string;
+}> {
+  const cfg = getGeminiRuntimeConfig();
+  const apiKey = options.apiKey ?? cfg.apiKey;
+  const model = options.model ?? cfg.model;
+  const timeoutMs = options.timeoutMs ?? cfg.timeoutMs;
+  const maxOutputTokens = options.maxOutputTokens ?? cfg.maxOutputTokens;
+
+  if (options.mockGenerate) {
+    const mocked = await options.mockGenerate({
+      model,
+      systemInstruction: options.systemInstruction,
+      parts: options.parts,
+    });
+    if (mocked.text) {
+      onChunk(mocked.text);
+    }
+    return {
+      fullText: mocked.text,
+      usage: mocked.usage,
+      model: mocked.model,
+    };
+  }
+
+  if (!apiKey) {
+    throw new AppError(
+      "Google Gemini is not configured. Add GEMINI_API_KEY to server environment variables.",
+      "VALIDATION",
+    );
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let fullText = "";
+    let usage: GeminiUsageMetadata = { promptTokens: 0, outputTokens: 0, totalTokens: 0 };
+
+    try {
+      const stream = await ai.models.generateContentStream({
+        model,
+        contents: [{ role: "user", parts: options.parts }],
+        config: {
+          systemInstruction: options.systemInstruction,
+          temperature: options.temperature ?? 0.25,
+          maxOutputTokens,
+          abortSignal: controller.signal,
+        },
+      });
+
+      for await (const chunk of stream) {
+        const piece = chunk.text ?? "";
+        if (piece) {
+          fullText += piece;
+          onChunk(piece);
+        }
+        if (chunk.usageMetadata) {
+          usage = {
+            promptTokens: chunk.usageMetadata.promptTokenCount ?? usage.promptTokens,
+            outputTokens: chunk.usageMetadata.candidatesTokenCount ?? usage.outputTokens,
+            totalTokens: chunk.usageMetadata.totalTokenCount ?? usage.totalTokens,
+          };
+        }
+      }
+      clearTimeout(timer);
+
+      if (!fullText.trim()) {
+        throw new AppError("Gemini API returned an empty streamed response.");
+      }
+
+      return { fullText: fullText.trim(), usage, model };
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err;
+      if (attempt === 0 && !fullText && isTransientError(err)) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        continue;
+      }
+      break;
+    }
+  }
+
+  if (lastError instanceof AppError) throw lastError;
+  throw new AppError(`Gemini API streaming failed: ${sanitizeAiErrorMessage(lastError)}`);
+}
+

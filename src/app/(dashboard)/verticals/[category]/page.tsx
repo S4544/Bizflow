@@ -1,6 +1,7 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getContext } from "@/server/context";
+import { settingsService } from "@/server/services/staff-settings.service";
+import { getIndustryConfig, type VerticalSlug } from "@/domain/models/industry-config";
 import {
   agencyDomainService,
   coachingDomainService,
@@ -20,16 +21,14 @@ import {
   SalonVerticalClient,
 } from "@/features/verticals/vertical-workspace-client";
 
-const VERTICAL_SLUGS = [
+const VERTICAL_SLUGS: readonly VerticalSlug[] = [
   "repair",
   "home-services",
   "salon",
   "coaching",
   "retail",
   "agency",
-] as const;
-
-type VerticalSlug = (typeof VERTICAL_SLUGS)[number];
+];
 
 export default async function VerticalWorkspacePage({
   params,
@@ -42,39 +41,17 @@ export default async function VerticalWorkspacePage({
   }
 
   const ctx = await getContext();
+  const org = await settingsService.get(ctx);
+  const activeIndustry = getIndustryConfig(org.businessCategory);
   const slug = category as VerticalSlug;
 
-  const navTabs = [
-    { slug: "repair", label: "1. Mobile & Laptop Repair" },
-    { slug: "home-services", label: "2. RO, AC & Home Services" },
-    { slug: "salon", label: "3. Salons & Beauty Studios" },
-    { slug: "coaching", label: "4. Coaching & Training" },
-    { slug: "retail", label: "5. Retail & Wholesale" },
-    { slug: "agency", label: "6. Agencies & Studios" },
-  ];
+  // Enforce strict per-organization industry isolation: redirect away from unrelated industry suites
+  if (slug !== activeIndustry.verticalSlug) {
+    redirect(activeIndustry.verticalHref);
+  }
 
   return (
     <div className="space-y-5">
-      {/* 6-Vertical Suite Switcher Strip */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#E6E4DD] bg-white p-2">
-        {navTabs.map((t) => {
-          const active = t.slug === slug;
-          return (
-            <Link
-              key={t.slug}
-              href={`/verticals/${t.slug}`}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                active
-                  ? "bg-[#1B4332] text-white"
-                  : "text-[#3D3C38] hover:bg-[#FAF8F5] hover:text-[#141413]"
-              }`}
-            >
-              {t.label}
-            </Link>
-          );
-        })}
-      </div>
-
       {slug === "repair" && await renderRepair(ctx)}
       {slug === "home-services" && await renderHomeServices(ctx)}
       {slug === "salon" && await renderSalon(ctx)}
@@ -176,7 +153,7 @@ async function renderSalon(ctx: Awaited<ReturnType<typeof getContext>>) {
     <>
       <PageHeader
         title="Salons, Spas & Beauty Studios Suite"
-        subtitle="Treatment catalogue, stylist appointment & walk-in queue, multi-session packages, POS checkout, and automated integer-paise stylist commissions."
+        subtitle="Service menu, stylist appointment & walk-in queue, multi-session packages, POS checkout, and automatic stylist commissions."
       />
       <SalonVerticalClient
         data={{

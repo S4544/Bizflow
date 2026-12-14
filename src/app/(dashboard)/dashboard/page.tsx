@@ -11,70 +11,7 @@ import { LinkButton } from "@/components/ui/button";
 import { DateRangeFilter } from "@/features/dashboard/date-range-filter";
 import { StatusChart } from "@/features/dashboard/status-chart";
 import { RevenueAnalyticsChart } from "@/features/dashboard/revenue-chart";
-import { BUSINESS_CATEGORIES, BUSINESS_CATEGORY_LABELS, type BusinessCategory } from "@/domain/models/constants";
-
-const VERTICAL_SLUGS: Record<BusinessCategory, string> = {
-  REPAIR: "/verticals/repair",
-  HOME_SERVICES: "/verticals/home-services",
-  SALON: "/verticals/salon",
-  COACHING: "/verticals/coaching",
-  RETAIL: "/verticals/retail",
-  AGENCY: "/verticals/agency",
-};
-
-const QUICK_ACTIONS_BY_CATEGORY: Record<
-  BusinessCategory,
-  Array<{ label: string; href: string; primary?: boolean }>
-> = {
-  REPAIR: [
-    { label: "+ New Repair Ticket", href: "/work-orders/new", primary: true },
-    { label: "+ New Customer", href: "/customers/new" },
-    { label: "Spare Parts & Stock", href: "/inventory" },
-    { label: "Invoices & Receipts", href: "/invoices" },
-    { label: "AI WhatsApp Intake", href: "/voice-desk" },
-    { label: "Cash Settlements", href: "/money-guard/settlements" },
-  ],
-  HOME_SERVICES: [
-    { label: "+ New Field Service Job", href: "/work-orders/new", primary: true },
-    { label: "Dispatch & AMC Suite", href: "/verticals/home-services" },
-    { label: "+ New Customer", href: "/customers/new" },
-    { label: "Invoices & Receipts", href: "/invoices" },
-    { label: "Spare Parts & Filters", href: "/inventory" },
-    { label: "Tech Cash Handover", href: "/money-guard/settlements" },
-  ],
-  SALON: [
-    { label: "+ Book Appointment / POS", href: "/verticals/salon", primary: true },
-    { label: "+ New Client Profile", href: "/customers/new" },
-    { label: "Salon Bills & Invoices", href: "/invoices" },
-    { label: "Product Inventory", href: "/inventory" },
-    { label: "Stylist & Team Roster", href: "/staff" },
-    { label: "MoneyGuard Ledger", href: "/money-guard/ledger" },
-  ],
-  COACHING: [
-    { label: "+ Admit Student / Batch", href: "/verticals/coaching", primary: true },
-    { label: "Fee Installment Invoices", href: "/invoices" },
-    { label: "MoneyGuard Fee Ledger", href: "/money-guard/ledger" },
-    { label: "Faculty & Staff Roster", href: "/staff" },
-    { label: "AI Enquiry Intake", href: "/voice-desk" },
-    { label: "Financial Reports", href: "/reports" },
-  ],
-  RETAIL: [
-    { label: "+ New GST POS Sale", href: "/verticals/retail", primary: true },
-    { label: "SKU Inventory & Stock", href: "/inventory" },
-    { label: "POS Tax Invoices", href: "/invoices" },
-    { label: "+ New Customer", href: "/customers/new" },
-    { label: "MoneyGuard Ledger", href: "/money-guard/ledger" },
-    { label: "Sales & Profit Reports", href: "/reports" },
-  ],
-  AGENCY: [
-    { label: "+ New Project / Time Log", href: "/verticals/agency", primary: true },
-    { label: "Client GST Invoices", href: "/invoices" },
-    { label: "+ New Client Contact", href: "/customers/new" },
-    { label: "+ Create Work Order", href: "/work-orders/new" },
-    { label: "Team & Consultants", href: "/staff" },
-    { label: "Profitability Reports", href: "/reports" },
-  ],
-};
+import { getIndustryConfig } from "@/domain/models/industry-config";
 
 type SP = Promise<{ range?: string; from?: string; to?: string }>;
 
@@ -86,23 +23,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   const c = d.cards;
   const rangeLabel = t(`range.${range.key}`);
   const canViewProfit = hasPermission(ctx.role, "reports:view");
-  const activeCat = ((BUSINESS_CATEGORIES as readonly string[]).includes(d.organization.businessCategory)
-    ? d.organization.businessCategory
-    : "REPAIR") as BusinessCategory;
-  const activeVerticalHref = VERTICAL_SLUGS[activeCat];
+  const industry = getIndustryConfig(d.organization.businessCategory);
 
   return (
     <>
       <PageHeader
-        title={t("nav.dashboard")}
-        subtitle={t("dashboard.tagline")}
+        title={industry.dashboardTitle}
+        subtitle={industry.dashboardSubtitle}
         actions={
           <>
             <DateRangeFilter current={range.key} from={sp.from} to={sp.to} />
-            <LinkButton href={activeVerticalHref} variant="secondary">
-              Open {BUSINESS_CATEGORY_LABELS[activeCat]} Suite
+            <LinkButton href={industry.primaryAction.href}>
+              {industry.primaryAction.label}
             </LinkButton>
-            <LinkButton href="/work-orders/new">+ {t("wo.new")}</LinkButton>
           </>
         }
       />
@@ -111,44 +44,29 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="green">{BUSINESS_CATEGORY_LABELS[activeCat]}</Badge>
+              <Badge tone="green">{industry.label}</Badge>
               {d.organization.businessSubtype && (
                 <span className="text-xs font-medium text-[#6E6C65]">· {d.organization.businessSubtype}</span>
               )}
             </div>
             <p className="mt-1 text-sm font-medium text-[#141413]">
-              Dedicated operational tools, domain ledger, and industry workflows for {d.organization.name}
+              Dedicated workspace for {d.organization.name} — tailored workflows, ledger, and tools for your business.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {BUSINESS_CATEGORIES.map((cat) => {
-              const isCurrent = cat === activeCat;
-              return (
-                <Link
-                  key={cat}
-                  href={VERTICAL_SLUGS[cat]}
-                  className={
-                    isCurrent
-                      ? "rounded-lg bg-[#1A3F2B] px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
-                      : "rounded-lg border border-[#E4E1D9] bg-white px-2.5 py-1.5 text-xs font-medium text-[#3D3C38] hover:border-[#1A3F2B]/40 hover:text-[#1A3F2B]"
-                  }
-                >
-                  {BUSINESS_CATEGORY_LABELS[cat]}
-                </Link>
-              );
-            })}
-          </div>
+          <LinkButton href={industry.verticalHref} variant="secondary">
+            {industry.hubLabel} →
+          </LinkButton>
         </div>
       </Card>
 
-      {/* Category-Aware Quick Action Toolbar */}
+      {/* Industry-Scoped Quick Action Toolbar */}
       <Card className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6E6C65]">
-            Quick Actions · {BUSINESS_CATEGORY_LABELS[activeCat]}
+            Quick Actions · {industry.label}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            {QUICK_ACTIONS_BY_CATEGORY[activeCat].map((qa) => (
+            {industry.quickActions.map((qa) => (
               <Link
                 key={qa.label}
                 href={qa.href}

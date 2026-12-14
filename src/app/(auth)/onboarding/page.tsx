@@ -96,7 +96,7 @@ export default function OnboardingPage() {
     <Card>
       <CardTitle>Set up your business workspace</CardTitle>
       <p className="mb-4 text-sm text-[#6E6C65]">
-        Configure your organization, primary business category, main branch, and enabled modules.
+        Select your business type once during setup. Your dashboard, sidebar navigation, modules, and workflows will be configured exclusively for your industry.
       </p>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="grid gap-3 sm:grid-cols-2">

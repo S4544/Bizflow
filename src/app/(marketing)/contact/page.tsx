@@ -31,8 +31,8 @@ const INQUIRY_CATEGORIES = [
   "Coaching & Training Institute Suite",
   "Retail & Wholesale POS Suite",
   "Agency & Consulting Studio Suite",
-  "WhatsApp Cloud API & Gemini AI Intake Setup",
-  "Enterprise Security & RLS Review",
+  "BizFlow AI Assistant & Voice/Message Setup",
+  "Workspace Privacy & Security Review",
 ];
 
 export default function ContactPage() {
@@ -146,11 +146,11 @@ export default function ContactPage() {
                   </text>
                   <rect x="104" y="52" width="212" height="22" rx="6" fill="#FFFFFF" />
                   <text x="116" y="67" fill="#1B4332" fontSize="10" fontWeight="bold">
-                    ✓ WhatsApp Webhook &amp; Gemini AI Setup Guide
+                    ✓ BizFlow AI Assistant &amp; Onboarding Guide
                   </text>
                   <rect x="104" y="80" width="212" height="22" rx="6" fill="#FFFFFF" />
                   <text x="116" y="95" fill="#4F46E5" fontSize="10" fontWeight="bold">
-                    ✓ Private Cloud PostgreSQL RLS Isolation
+                    ✓ Private Cloud Workspace Protection
                   </text>
                 </svg>
 

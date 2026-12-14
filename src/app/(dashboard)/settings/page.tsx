@@ -45,6 +45,7 @@ export default async function SettingsPage() {
       <SettingsClient
         initial={initial}
         organizationId={ctx.organizationId}
+        userRole={ctx.role}
         businessCategory={(org.businessCategory ?? "REPAIR") as BusinessCategory}
         businessSubtype={org.businessSubtype ?? ""}
         branches={branches.map((b) => ({

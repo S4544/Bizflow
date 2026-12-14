@@ -17,7 +17,7 @@ export default function PricingPage() {
             Start with a 14-day Free Trial. Scale as your branches and team grow.
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#6E6C65]">
-            Every plan includes all six business category suites, PostgreSQL Row-Level Security, MoneyGuard integer-paise ledgers, and our permanent read-and-export data ownership guarantee.
+            Every plan includes your tailored business workspace, private data protection, MoneyGuard accurate payment tracking, BizFlow AI Assistant, and full ownership of your business records.
           </p>
         </div>
       </section>

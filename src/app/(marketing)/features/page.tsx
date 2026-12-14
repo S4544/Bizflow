@@ -172,34 +172,34 @@ export default function FeaturesPage() {
               <span>Transparent Integration Status</span>
             </div>
             <h2 className="mt-2 text-xl font-bold text-[#141413]">
-              What runs natively today vs. upcoming external connectors
+              What&apos;s available today vs. coming soon
             </h2>
             <p className="mt-2 text-sm text-[#6E6C65]">
-              We never disguise demo mocks as live third-party integrations. Here is the exact operational status of every module in BizFlow:
+              We believe in clear expectations. Here is what is ready to use right now and what is coming in future updates:
             </p>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] p-4">
                 <span className="rounded bg-[#E8F0EC] px-2 py-0.5 text-xs font-semibold text-[#1B4332]">
-                  Live in Production Now
+                  Available Now
                 </span>
                 <ul className="mt-3 space-y-2 text-xs text-[#3D3C38]">
-                  <li>• 6 Dedicated Industry Operation Suites (Repair, Home Services, Salon, Coaching, Retail POS, Agency)</li>
-                  <li>• Server-Side Gemini Multimodal AI Intake (Marathi, Hindi, English, Voice Notes &amp; Device Photos) with Safe Demo Fallback</li>
-                  <li>• Official Meta WhatsApp Cloud API Webhook Endpoint (/api/webhooks/whatsapp) with HMAC-SHA256 Verification</li>
-                  <li>• Integer-Paise MoneyGuard Ledger, Void Controls &amp; Technician Cash Settlements</li>
-                  <li>• Private Diagnostic Evidence Vault (Supabase Storage + Local Fallback)</li>
-                  <li>• Rule-Based Leakage &amp; Overdue Anomaly Scanner</li>
+                  <li>• 6 Dedicated Industry Workspaces (Repair, Home Services, Salon, Coaching, Retail POS, Agency)</li>
+                  <li>• BizFlow AI Assistant &amp; Voice/Message Assistant (English, Hindi &amp; Marathi) with Review Before Saving</li>
+                  <li>• Accurate Payment Tracking (MoneyGuard), Controlled Voids &amp; Staff Cash Settlements</li>
+                  <li>• Private Photo &amp; Document Storage for Jobs and Diagnostics</li>
+                  <li>• Automated Overdue, Unpaid &amp; Low-Stock Alerts</li>
+                  <li>• Secure Login with Team Access Controls &amp; Activity History</li>
                 </ul>
               </div>
               <div className="rounded-md border border-[#E6E4DD] bg-[#FAF8F5] p-4">
                 <span className="rounded border border-[#E6E4DD] bg-white px-2 py-0.5 text-xs font-semibold text-[#6E6C65]">
-                  Requires External API Credentials / Roadmap
+                  Coming Soon
                 </span>
                 <ul className="mt-3 space-y-2 text-xs text-[#6E6C65]">
-                  <li>• Live Meta WhatsApp Cloud API delivery requires your WABA Phone Number ID, App Secret &amp; Verify Token in Settings</li>
-                  <li>• Live Gemini Multimodal extraction requires GEMINI_API_KEY in server .env (falls back to deterministic parser when unset)</li>
-                  <li>• Server-side Razorpay subscription billing &amp; HMAC-SHA256 webhook verification (/api/webhooks/razorpay) activate once RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET &amp; RAZORPAY_WEBHOOK_SECRET are configured</li>
-                  <li>• Public unauthenticated customer self-tracking portal</li>
+                  <li>• Self-service WhatsApp Business messaging using your own business phone number</li>
+                  <li>• Automated online subscription payments &amp; GST billing checkout</li>
+                  <li>• Public customer self-tracking portal for live repair &amp; service status</li>
+                  <li>• Native Android &amp; iOS mobile apps for field technicians</li>
                 </ul>
               </div>
             </div>

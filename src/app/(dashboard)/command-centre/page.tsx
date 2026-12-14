@@ -7,6 +7,7 @@ import { Badge, Card, CardTitle, EmptyState, PageHeader, StatCard, Table, Td, Th
 import { LinkButton } from "@/components/ui/button";
 import { DateRangeFilter } from "@/features/dashboard/date-range-filter";
 import { BusinessInsightsAiPanel } from "@/features/ai/ai-panels";
+import { getIndustryConfig } from "@/domain/models/industry-config";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,10 @@ export default async function OwnerCommandCentrePage({ searchParams }: { searchP
   const ctx = await getContext();
   const cc = await partnerService.getOwnerCommandCentre(ctx, range);
   const f = cc.financials;
+  const activeIndustry = getIndustryConfig(cc.organization.businessCategory);
+  const scopedBreakdown = cc.verticalBreakdown.filter(
+    (v) => v.href === activeIndustry.verticalHref,
+  );
 
   return (
     <div className="space-y-6">
@@ -40,7 +45,7 @@ export default async function OwnerCommandCentrePage({ searchParams }: { searchP
       {/* Traceable Financial Accounting Strip */}
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#6E6C65]">
-          1. Traceable Revenue, Cash Flow &amp; Profit Waterfall (All-Time Integer-Paise Ledger)
+          1. Revenue, Cash Flow &amp; Profit Summary (All-Time Business Ledger)
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <StatCard
@@ -128,20 +133,20 @@ export default async function OwnerCommandCentrePage({ searchParams }: { searchP
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Business-Wise Performance Breakdown */}
+        {/* Industry Performance Summary */}
         <Card className="lg:col-span-7">
-          <CardTitle>Business-Wise Performance Across Vertical Suites</CardTitle>
+          <CardTitle>{activeIndustry.label} — Performance Breakdown</CardTitle>
           <Table>
             <thead>
               <tr>
-                <Th>Business Suite</Th>
+                <Th>Workspace Operations</Th>
                 <Th>Orders / Accounts</Th>
                 <Th>Total Billed / Earned</Th>
                 <Th>Drill Down</Th>
               </tr>
             </thead>
             <tbody>
-              {cc.verticalBreakdown.map((v) => (
+              {scopedBreakdown.map((v) => (
                 <tr key={v.category}>
                   <Td className="font-semibold text-[#141413]">{v.category}</Td>
                   <Td className="font-mono tabular-nums">{v.ordersCount}</Td>
@@ -153,7 +158,7 @@ export default async function OwnerCommandCentrePage({ searchParams }: { searchP
                       href={v.href}
                       className="text-xs font-semibold text-[#1B4332] hover:underline"
                     >
-                      Open Suite →
+                      {activeIndustry.hubLabel} →
                     </Link>
                   </Td>
                 </tr>

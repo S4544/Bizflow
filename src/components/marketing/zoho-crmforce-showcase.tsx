@@ -853,12 +853,12 @@ export function ZohoOneUnifiedOsSection() {
                   Layer 2 · Intelligent Services Layer
                 </p>
                 <h3 className="text-sm font-bold text-[#141413]">
-                  Multilingual AI Intake &amp; MoneyGuard
+                  BizFlow AI Assistant &amp; MoneyGuard
                 </h3>
               </div>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[#6E6C65]">
-              Gemini multimodal extraction (Marathi, Hindi, English, voice notes &amp; device photos), Meta WhatsApp Cloud webhook, integer-paise billing, and anomaly alerts.
+              Voice &amp; message processing in English, Hindi, and Marathi (text, voice notes &amp; device photos), accurate payment tracking, and smart business alerts.
             </p>
           </div>
 
@@ -872,12 +872,12 @@ export function ZohoOneUnifiedOsSection() {
                   Layer 3 · Secure Platform Layer
                 </p>
                 <h3 className="text-sm font-bold text-[#141413]">
-                  79-Table PostgreSQL RLS &amp; 5-Role RBAC
+                  Private Workspaces &amp; Team Access Controls
                 </h3>
               </div>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[#6E6C65]">
-              Multi-branch workspace isolation, 274 PostgreSQL Row-Level Security policies, append-only financial triggers, and private diagnostic media vaults.
+              Your business information stays private across branches, with role-based staff permissions, recorded activity history, and private photo storage.
             </p>
           </div>
         </div>
@@ -945,7 +945,7 @@ const DEVICE_GALLERY: Array<{
     key: "ai_whatsapp",
     title: "AI WhatsApp Intake Desk",
     subtitle: "Marathi, Hindi & English voice/photo parsing with human review gate",
-    badge: "Gemini + WhatsApp API",
+    badge: "BizFlow AI Assistant",
     icon: MessageSquare,
   },
 ];
@@ -1282,13 +1282,13 @@ export function DeviceAndInvoiceGallerySection() {
             <div className="grid items-center gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#15803D]">
-                  Multilingual AI Intake Queue
+                  Voice &amp; Message Assistant
                 </span>
                 <h3 className="mt-3 text-xl font-bold text-[#141413]">
-                  Turn Marathi, Hindi &amp; English WhatsApp messages into structured drafts.
+                  Turn Marathi, Hindi &amp; English customer messages into structured drafts.
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#6E6C65]">
-                  Powered by server-side Gemini multimodal extraction with provenance badges (`EXTRACTED` vs `AI_SUGGESTED`) and a mandatory human review gate.
+                  Powered by BizFlow AI Assistant with clear review labels and mandatory confirmation before saving any work order.
                 </p>
               </div>
               <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 text-xs lg:col-span-7">

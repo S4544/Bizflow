@@ -1,10 +1,11 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 import {
   FloatingQuickActions,
   ScrollProgressAndBanner,
 } from "@/components/marketing/marketing-interactive-bar";
+import { FloatingAiAssistant } from "@/features/ai/floating-assistant";
 
 const SOLUTION_LINKS = [
   { href: "/solutions/repair-centers", label: "Mobile & Laptop Repair", badge: "Suite" },
@@ -165,11 +166,11 @@ export function PublicFooter() {
               <span className="text-base font-bold tracking-tight text-[#141413]">BizFlow</span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#6E6C65]">
-              Service operations, workflow discipline, and integer-paise cash accountability for repair shops, field service teams, and growing service businesses.
+              Business operations, workflow clarity, and accurate payment tracking for repair shops, home service teams, salons, coaching institutes, retail stores, and agencies.
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-[#E6E4DD] bg-white px-3 py-1.5 text-xs text-[#3D3C38]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#1B4332]" />
-              <span>Multi-tenant PostgreSQL Row-Level Security &amp; Append-Only Ledgers</span>
+              <span>Your business information stays private &amp; every activity is recorded</span>
             </div>
           </div>
 
@@ -301,6 +302,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <PublicFooter />
       <FloatingQuickActions />
+      <Suspense fallback={null}>
+        <FloatingAiAssistant mode="public" />
+      </Suspense>
     </div>
   );
 }
